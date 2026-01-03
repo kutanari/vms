@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Query, UseGuards, Req } from '@nestjs/common';
 import { ServicesService } from './services.service';
 import { CreateServiceLogDto } from './dto/create-service-log.dto';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { JwtAuthGuard } from '@vms/core';
 
 @Controller('services')
 @UseGuards(JwtAuthGuard)

@@ -1,7 +1,7 @@
 import { Controller, Get, Body, Patch, UseGuards, Req } from '@nestjs/common';
 import { TenantsService } from './tenants.service';
 import { UpdateTenantDto } from './dto/update-tenant.dto';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { JwtAuthGuard } from '@vms/core';
 
 @Controller('tenants')
 @UseGuards(JwtAuthGuard)

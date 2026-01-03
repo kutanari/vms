@@ -10,6 +10,7 @@ import { ServicesModule } from './services/services.module';
 import { AuthModule } from './auth/auth.module';
 import { TireModule } from '@vms/modules/tire';
 import { FuelModule } from '@vms/modules/fuel';
+import { DriversModule } from './drivers/drivers.module';
 
 
 @Module({
@@ -22,6 +23,7 @@ import { FuelModule } from '@vms/modules/fuel';
     AuthModule,
     TireModule,
     FuelModule,
+    DriversModule,
   ],
   controllers: [AppController],
   providers: [AppService],

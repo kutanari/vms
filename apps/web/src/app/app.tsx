@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate, useLocation } from 'react-router-dom';
-import { Settings, Truck, Home, LogOut } from 'lucide-react';
+import { Settings, Truck, Home, LogOut, Users } from 'lucide-react';
 import { useEffect } from 'react';
 import { IStaticMethods } from 'preline/preline';
 
 import VehicleList from './features/vehicles/vehicle-list';
 import VehicleDetailPage from './features/vehicles/vehicle-detail';
+import DriverList from './features/drivers/driver-list';
 import SettingsPage from './features/settings/settings-page';
 import LoginPage from './features/auth/login-page';
 import TirePage from './features/tires/tire-page';
@@ -63,6 +64,7 @@ function Layout({ children }: { children: React.ReactNode }) {
           <nav className="space-y-2 flex-1">
             <NavLink to="/" icon={<Home size={20} />} label="Dashboard" />
             <NavLink to="/vehicles" icon={<Truck size={20} />} label="Vehicles" />
+            <NavLink to="/drivers" icon={<Users size={20} />} label="Drivers" />
             {user?.enabledModules?.includes('tires') && (
               <NavLink to="/tires" icon={<div className="w-5 h-5 rounded-full border-2 border-current" />} label="Tires" />
             )}
@@ -114,6 +116,7 @@ export function App() {
                   <Route path="/" element={<div className="p-8 text-center text-gray-500">Dashboard Concept (WIP)</div>} />
                   <Route path="/vehicles" element={<VehicleList />} />
                   <Route path="/vehicles/:id" element={<VehicleDetailPage />} />
+                  <Route path="/drivers" element={<DriverList />} />
                   <Route path="/tires" element={<TirePage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
