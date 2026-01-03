@@ -37,6 +37,7 @@ model Tenant {
   vehicles        Vehicle[]
   drivers         Driver[]
   tires           Tire[]
+  fuelLogs        FuelLog[]
   
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt      @map("updated_at")
@@ -79,6 +80,7 @@ model Vehicle {
   
   serviceLogs  ServiceLog[]
   tires        Tire[]
+  fuelLogs     FuelLog[]
   
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt      @map("updated_at")
@@ -152,4 +154,25 @@ model Tire {
 
   @@index([tenantId])
   @@map("tires")
+}
+
+model FuelLog {
+  id          String   @id @default(uuid())
+  tenantId    String   @map("tenant_id")
+  vehicleId   String   @map("vehicle_id")
+  fillDate    DateTime @map("fill_date")
+  liters      Decimal  @db.Decimal(10, 2)
+  cost        Decimal  @db.Decimal(10, 2)
+  odometer    Int
+  
+  // Relations
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  vehicle     Vehicle  @relation(fields: [vehicleId], references: [id])
+
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt      @map("updated_at")
+
+  @@index([tenantId])
+  @@index([vehicleId])
+  @@map("fuel_logs")
 }

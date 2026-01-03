@@ -9,6 +9,7 @@ import { UsersModule } from './users/users.module';
 import { ServicesModule } from './services/services.module';
 import { AuthModule } from './auth/auth.module';
 import { TireModule } from '@vms/modules/tire';
+import { FuelModule } from '@vms/modules/fuel';
 
 
 @Module({
@@ -20,6 +21,7 @@ import { TireModule } from '@vms/modules/tire';
     ServicesModule,
     AuthModule,
     TireModule,
+    FuelModule,
   ],
   controllers: [AppController],
   providers: [AppService],

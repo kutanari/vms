@@ -3,8 +3,9 @@ import { useParams, Link } from 'react-router-dom';
 import { useVehicle } from './api/vehicle.queries';
 import { useServiceLogs, useCreateServiceLog } from '../services/api/service-log.queries';
 import { useTiresByVehicle } from '../tires/api/tire.queries';
+import { useFuelLogsByVehicle, useCreateFuelLog } from '../fuel/api/fuel.queries';
 import { useAuthStore } from '../../../lib/auth.store';
-import { ArrowLeft, Plus, Wrench, Disc } from 'lucide-react';
+import { ArrowLeft, Plus, Wrench, Disc, Droplet } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Loader2 } from 'lucide-react';
 
@@ -103,6 +104,9 @@ export default function VehicleDetailPage() {
 
             {/* Tires Section (Conditional) */}
             <TireSection vehicleId={id!} />
+
+            {/* Fuel Section (Conditional) */}
+            <FuelSection vehicleId={id!} />
 
             {/* Add Service Modal */}
             {isModalOpen && (
@@ -222,4 +226,103 @@ function TireSection({ vehicleId }: { vehicleId: string }) {
             </div>
         </div>
     )
+}
+
+function FuelSection({ vehicleId }: { vehicleId: string }) {
+    const { user } = useAuthStore.getState();
+    const hasFuelModule = user?.enabledModules?.includes('fuel');
+    const { data: fuelLogs } = useFuelLogsByVehicle(vehicleId);
+    const createMutation = useCreateFuelLog();
+    const [isAddOpen, setIsAddOpen] = useState(false);
+    const { register, handleSubmit, reset } = useForm();
+
+    if (!hasFuelModule) return null;
+
+    const onSubmit = async (data: any) => {
+        try {
+            await createMutation.mutateAsync({
+                vehicleId,
+                fillDate: data.fillDate,
+                liters: Number(data.liters),
+                cost: Number(data.cost),
+                odometer: Number(data.odometer),
+            });
+            setIsAddOpen(false);
+            reset();
+        } catch (e) {
+            alert('Failed to log fuel');
+        }
+    };
+
+    return (
+        <div className="flex flex-col gap-4 mb-8">
+            <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border dark:border-gray-700">
+                <div className="flex items-center gap-3">
+                    <div className="p-2 bg-orange-100 text-orange-600 rounded-lg dark:bg-orange-900/30 dark:text-orange-400">
+                        <Droplet size={20} />
+                    </div>
+                    <div>
+                        <h3 className="font-semibold text-gray-800 dark:text-white">Fuel History</h3>
+                        <p className="text-sm text-gray-500">Log refuels and track efficiency.</p>
+                    </div>
+                </div>
+                <button
+                    onClick={() => setIsAddOpen(!isAddOpen)}
+                    className="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-semibold rounded-lg border border-transparent bg-orange-600 text-white hover:bg-orange-700"
+                >
+                    <Plus size={16} /> Log Fuel
+                </button>
+            </div>
+
+            {isAddOpen && (
+                <div className="p-4 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-gray-700">
+                    <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                        <div>
+                            <label className="block text-xs font-medium mb-1">Date</label>
+                            <input {...register('fillDate')} type="date" defaultValue={new Date().toISOString().split('T')[0]} className="py-2 px-3 block w-full border-gray-200 rounded-lg text-sm" />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium mb-1">Liters</label>
+                            <input {...register('liters')} type="number" step="0.01" className="py-2 px-3 block w-full border-gray-200 rounded-lg text-sm" placeholder="0.00" />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium mb-1">Cost (IDR)</label>
+                            <input {...register('cost')} type="number" className="py-2 px-3 block w-full border-gray-200 rounded-lg text-sm" placeholder="0" />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium mb-1">Odometer</label>
+                            <input {...register('odometer')} type="number" className="py-2 px-3 block w-full border-gray-200 rounded-lg text-sm" placeholder="km" />
+                        </div>
+                        <button type="submit" className="py-2 px-3 bg-blue-600 text-white rounded-lg text-sm font-medium">Save</button>
+                    </form>
+                </div>
+            )}
+
+            <div className="border rounded-lg overflow-hidden dark:border-gray-700">
+                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead className="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Date</th>
+                            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Liters</th>
+                            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Cost</th>
+                            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Odometer</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                        {fuelLogs?.map(log => (
+                            <tr key={log.id}>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 dark:text-gray-200">{new Date(log.fillDate).toLocaleDateString()}</td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 dark:text-gray-200">{log.liters} L</td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 dark:text-gray-200">Rp {log.cost.toLocaleString()}</td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 dark:text-gray-200">{log.odometer.toLocaleString()} km</td>
+                            </tr>
+                        ))}
+                        {fuelLogs?.length === 0 && (
+                            <tr><td colSpan={4} className="p-8 text-center text-gray-500">No fuel records found.</td></tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
 }

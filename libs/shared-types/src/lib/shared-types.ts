@@ -104,3 +104,16 @@ export interface Tire {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface FuelLog {
+  id: string;
+  tenantId: string;
+  vehicleId: string;
+  fillDate: Date;
+  liters: number;
+  cost: number;
+  odometer: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+

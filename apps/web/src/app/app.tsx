@@ -66,6 +66,9 @@ function Layout({ children }: { children: React.ReactNode }) {
             {user?.enabledModules?.includes('tires') && (
               <NavLink to="/tires" icon={<div className="w-5 h-5 rounded-full border-2 border-current" />} label="Tires" />
             )}
+            {user?.enabledModules?.includes('fuel') && (
+              <NavLink to="/vehicles" icon={<div className="w-5 h-5 flex items-center justify-center font-bold">F</div>} label="Fuel" />
+            )}
           </nav>
           <div className="pt-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
             <NavLink to="/settings" icon={<Settings size={20} />} label="Settings" />

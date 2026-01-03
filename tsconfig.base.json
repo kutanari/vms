@@ -27,7 +27,7 @@
       "@vms/modules/tire": [
         "libs/modules/tire/src/index.ts"
       ],
-      "@vms/fuel": [
+      "@vms/modules/fuel": [
         "libs/modules/fuel/src/index.ts"
       ]
     }
