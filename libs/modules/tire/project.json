@@ -1,0 +1,9 @@
+{
+  "name": "tire",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/modules/tire/src",
+  "projectType": "library",
+  "tags": [],
+  "// targets": "to see all targets run: nx show project tire --web",
+  "targets": {}
+}

@@ -1,0 +1,39 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": [
+      "es2020",
+      "dom"
+    ],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@vms/shared-types": [
+        "libs/shared-types/src/index.ts"
+      ],
+      "@vms/core": [
+        "libs/core/src/index.ts"
+      ],
+      "@vms/modules/tire": [
+        "libs/modules/tire/src/index.ts"
+      ],
+      "@vms/fuel": [
+        "libs/modules/fuel/src/index.ts"
+      ]
+    }
+  },
+  "exclude": [
+    "node_modules",
+    "tmp"
+  ]
+}

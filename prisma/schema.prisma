@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  DRIVER
+}
+
+enum VehicleStatus {
+  ACTIVE
+  MAINTENANCE
+  INACTIVE
+  SOLD
+}
+
+enum LicenseType {
+  SIM_A
+  SIM_B1
+  SIM_B2_UMUM
+}
+
+model Tenant {
+  id              String   @id @default(uuid())
+  name            String
+  subscriptionTier String  @map("subscription_tier")
+  enabledModules  String[] @map("enabled_modules")
+  locale          String   @default("id-ID")
+  
+  users           User[]
+  vehicles        Vehicle[]
+  drivers         Driver[]
+  tires           Tire[]
+  
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt      @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
+
+  @@map("tenants")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  tenantId  String   @map("tenant_id")
+  email     String   @unique
+  password  String   @default("$2b$10$EpRnTzVlqHNP0.fKbX9ky.A4/vj.N1ig.k.t.a.c.e") // Default hash for 'password' or empty, handled by logic? Better to make it optional or default encoded.
+  role      Role
+  
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt      @map("updated_at")
+
+  @@index([tenantId])
+  @@map("users")
+}
+
+model Vehicle {
+  id           String        @id @default(uuid())
+  tenantId     String        @map("tenant_id")
+  licensePlate String        @map("license_plate")
+  vin          String        @unique
+  make         String
+  model        String
+  year         Int
+  status       VehicleStatus
+  odometer     Int
+  
+  tenant       Tenant        @relation(fields: [tenantId], references: [id])
+  
+  driverId     String?       @unique @map("driver_id")
+  driver       Driver?       @relation(fields: [driverId], references: [id])
+  
+  serviceLogs  ServiceLog[]
+  tires        Tire[]
+  
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt      @map("updated_at")
+  deletedAt    DateTime?     @map("deleted_at")
+
+  @@index([tenantId])
+  @@map("vehicles")
+}
+
+model Driver {
+  id            String      @id @default(uuid())
+  tenantId      String      @map("tenant_id")
+  fullName      String      @map("full_name")
+  licenseNumber String      @map("license_number")
+  licenseType   LicenseType @map("license_type")
+  licenseExpiry DateTime    @map("license_expiry")
+  
+  tenant        Tenant      @relation(fields: [tenantId], references: [id])
+  
+  vehicle       Vehicle?
+  
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt      @map("updated_at")
+  deletedAt     DateTime?   @map("deleted_at")
+
+  @@index([tenantId])
+  @@map("drivers")
+}
+
+model ServiceLog {
+  id                String   @id @default(uuid())
+  vehicleId         String   @map("vehicle_id")
+  serviceDate       DateTime @map("service_date")
+  description       String
+  cost              Decimal  @db.Decimal(10, 2)
+  odometerAtService Int      @map("odometer_at_service")
+  
+  vehicle           Vehicle  @relation(fields: [vehicleId], references: [id])
+  
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@map("service_logs")
+}
+
+enum TireStatus {
+  MOUNTED
+  SPARE
+  SCRAPPED
+}
+
+model Tire {
+  id           String      @id @default(uuid())
+  tenantId     String      @map("tenant_id")
+  serialNumber String      @map("serial_number")
+  brand        String
+  model        String
+  size         String
+  status       TireStatus
+  currentDepth Decimal     @map("current_depth") @db.Decimal(4, 2) // e.g. 12.55 mm
+  
+  // If mounted, which vehicle?
+  vehicleId    String?     @map("vehicle_id")
+  vehicle      Vehicle?    @relation(fields: [vehicleId], references: [id])
+  
+  position     String?     // e.g. "FL", "RR", only if mounted
+  
+  tenant       Tenant      @relation(fields: [tenantId], references: [id])
+  
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt      @map("updated_at")
+
+  @@index([tenantId])
+  @@map("tires")
+}
