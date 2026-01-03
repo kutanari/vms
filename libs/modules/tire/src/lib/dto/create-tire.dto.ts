@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsEnum, IsNumber, IsOptional, IsUUID } from 'class-validator';
+import { IsString, IsNotEmpty, IsEnum, IsNumber, IsOptional, IsUUID, ValidateIf } from 'class-validator';
 import { TireStatus } from '@prisma/client';
 
 export class CreateTireDto {
@@ -26,8 +26,9 @@ export class CreateTireDto {
     @IsOptional()
     status?: TireStatus;
 
-    @IsUUID()
     @IsOptional()
+    @ValidateIf((o) => o.vehicleId !== null && o.vehicleId !== undefined && o.vehicleId !== '')
+    @IsUUID()
     vehicleId?: string;
 
     @IsString()

@@ -9,10 +9,15 @@ export class TireService {
     constructor(private readonly prisma: PrismaService) { }
 
     async create(tenantId: string, createTireDto: CreateTireDto) {
-        if (createTireDto.vehicleId) {
+        // Normalize empty string to null for optional fields
+        const vehicleId = createTireDto.vehicleId && createTireDto.vehicleId.trim() !== '' 
+            ? createTireDto.vehicleId 
+            : null;
+
+        if (vehicleId) {
             // Verify vehicle belongs to tenant
             const vehicle = await this.prisma.vehicle.findUnique({
-                where: { id: createTireDto.vehicleId, tenantId }
+                where: { id: vehicleId, tenantId }
             });
             if (!vehicle) {
                 throw new NotFoundException('Vehicle not found');
@@ -21,9 +26,17 @@ export class TireService {
 
         return this.prisma.tire.create({
             data: {
-                ...createTireDto,
-                tenantId,
+                serialNumber: createTireDto.serialNumber,
+                brand: createTireDto.brand,
+                model: createTireDto.model,
+                size: createTireDto.size,
+                currentDepth: createTireDto.currentDepth,
                 status: createTireDto.status || TireStatus.SPARE,
+                vehicleId: vehicleId,
+                position: createTireDto.position && createTireDto.position.trim() !== '' 
+                    ? createTireDto.position 
+                    : null,
+                tenantId,
             },
         });
     }
@@ -49,16 +62,49 @@ export class TireService {
         // Verify existence
         await this.findOne(tenantId, id);
 
-        if (updateTireDto.vehicleId) {
-            const vehicle = await this.prisma.vehicle.findUnique({
-                where: { id: updateTireDto.vehicleId, tenantId }
-            });
-            if (!vehicle) throw new NotFoundException('Vehicle not found');
+        // Prepare update data, normalizing empty strings to null
+        const updateData: any = {};
+
+        if (updateTireDto.serialNumber !== undefined) {
+            updateData.serialNumber = updateTireDto.serialNumber;
+        }
+        if (updateTireDto.brand !== undefined) {
+            updateData.brand = updateTireDto.brand;
+        }
+        if (updateTireDto.model !== undefined) {
+            updateData.model = updateTireDto.model;
+        }
+        if (updateTireDto.size !== undefined) {
+            updateData.size = updateTireDto.size;
+        }
+        if (updateTireDto.currentDepth !== undefined) {
+            updateData.currentDepth = updateTireDto.currentDepth;
+        }
+        if (updateTireDto.status !== undefined) {
+            updateData.status = updateTireDto.status;
+        }
+        if (updateTireDto.vehicleId !== undefined) {
+            const vehicleId = updateTireDto.vehicleId && updateTireDto.vehicleId.trim() !== '' 
+                ? updateTireDto.vehicleId 
+                : null;
+            
+            if (vehicleId) {
+                const vehicle = await this.prisma.vehicle.findUnique({
+                    where: { id: vehicleId, tenantId }
+                });
+                if (!vehicle) throw new NotFoundException('Vehicle not found');
+            }
+            updateData.vehicleId = vehicleId;
+        }
+        if (updateTireDto.position !== undefined) {
+            updateData.position = updateTireDto.position && updateTireDto.position.trim() !== '' 
+                ? updateTireDto.position 
+                : null;
         }
 
         return this.prisma.tire.update({
             where: { id },
-            data: updateTireDto,
+            data: updateData,
         });
     }
 

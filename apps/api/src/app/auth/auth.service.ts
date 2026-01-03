@@ -37,19 +37,24 @@ export class AuthService {
                 throw new UnauthorizedException('Invalid credentials');
             }
 
+            const enabledModules = user.tenant?.enabledModules || [];
+
             const payload = {
                 sub: user.id,
                 email: user.email,
                 tenantId: user.tenantId,
                 role: user.role,
-                enabledModules: user.tenant?.enabledModules || []
+                enabledModules: enabledModules
             };
 
-            const { password, ...userWithoutPassword } = user;
+            const { password, tenant, ...userWithoutPassword } = user;
 
             return {
                 access_token: this.jwtService.sign(payload),
-                user: userWithoutPassword
+                user: {
+                    ...userWithoutPassword,
+                    enabledModules: enabledModules
+                }
             };
         } catch (error) {
             this.logger.error(`Login error for email ${loginDto.email}: ${error.message}`, error.stack);
